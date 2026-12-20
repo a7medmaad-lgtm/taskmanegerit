@@ -271,7 +271,12 @@ function setUser(u){
  load();live();
 }
 const AR={'Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','Email not confirmed':'لم يتم تأكيد البريد بعد — افتح الرسالة التي وصلتك','User already registered':'هذا البريد مسجّل مسبقاً، سجّل الدخول'};
-const msg=e=>AR[e.message]||e.message;
+const msg=e=>/fetch|network|load failed/i.test(e.message)?'تعذّر الاتصال بـ Supabase. تحقق من SUPABASE_URL في ملف supabase-config.js، وأن المشروع ليس متوقفاً (Paused)، وجرّب تعطيل مانع الإعلانات.':(AR[e.message]||e.message);
+{const u=String(SUPABASE_URL||''),k=String(SUPABASE_ANON_KEY||'');
+ const bad=/xxxx|ضع/.test(u+k)?'لم تُعدَّل بيانات ملف supabase-config.js بعد.'
+  :!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(u.trim())?'SUPABASE_URL غير صحيح. يجب أن يكون بالشكل: https://xxxx.supabase.co (وليس رابط لوحة التحكم)'
+  :k.trim().length<30?'SUPABASE_ANON_KEY ناقص. انسخ المفتاح كاملاً.':'';
+ if(bad)setTimeout(()=>$('gerr').textContent=bad,50);}
 $('gform').addEventListener('submit',async e=>{
  e.preventDefault();$('gerr').textContent='';
  const{error}=await sb.auth.signInWithPassword({email:$('gmail').value.trim(),password:$('gpass').value});
