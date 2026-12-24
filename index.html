@@ -382,6 +382,7 @@ dialog::backdrop{background:rgba(10,20,40,.45)}
 </style>
 <div id="toast" role="status" hidden><span id="tmsg"></span><span id="tbtns"></span></div>
 <div id="loading">جارٍ التحميل…</div>
+<script>setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.hidden&&document.getElementById('gate').hidden&&document.getElementById('app').hidden){l.style.cssText+=';padding:24px;text-align:center;line-height:1.9';l.innerHTML='تعذّر تشغيل التطبيق على هذا الجهاز.<br><small>الأسباب المحتملة: شبكة تحجب cdn.jsdelivr.net أو supabase.co، أو متصفح قديم.<br>جرّب متصفح Chrome أو Edge محدّثاً، أو شبكة أخرى (بيانات الهاتف).</small><br><button onclick="location.reload()" style="margin-top:12px;height:44px;padding:0 20px;border:0;border-radius:12px;background:#3463e8;color:#fff;font:inherit;font-weight:700">إعادة المحاولة</button>'}},12000)</script>
 <div id="gate" hidden>
  <form class="gbox" id="gForm">
   <div class="logo">إ</div>
@@ -450,9 +451,9 @@ function live(){
 }
 function setUser(u){
  $('loading').hidden=true;
- if((u&&u.id)===(user&&user.id))return;
+ if(!u){user=null;tasks=[];achs=[];chans.forEach(c=>sb.removeChannel(c));chans=[];$('app').hidden=true;$('gate').hidden=false;return}
+ if(user&&user.id===u.id)return;
  user=u;tasks=[];achs=[];
- if(!u){chans.forEach(c=>sb.removeChannel(c));chans=[];$('app').hidden=true;$('gate').hidden=false;return}
  $('gate').hidden=true;$('app').hidden=false;$('uname').textContent=u.email||'';
  route();load();live();
 }
